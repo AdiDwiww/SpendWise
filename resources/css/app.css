@@ -1,0 +1,57 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+@source '../js/**/*.js';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-volt: #D4F542;
+    --color-volt-hover: #C6EC27;
+    --color-volt-soft: #ECFBA8;
+    --color-obsidian: #111214;
+    --color-obsidian-soft: #1E2024;
+    --color-canvas: #F7F8F6;
+    --color-amber-chip: #F59E0B;
+    --color-orange-chip: #FB923C;
+}
+
+@layer base {
+    html {
+        font-family: var(--font-sans);
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background-color: var(--color-canvas);
+        color: var(--color-obsidian);
+        -webkit-font-smoothing: antialiased;
+    }
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Segmented capsule progress track inspired by reference UI */
+.spendwise-capsule-track {
+    background-image: repeating-linear-gradient(
+        90deg,
+        rgba(17, 18, 20, 0.14) 0px,
+        rgba(17, 18, 20, 0.14) 4px,
+        transparent 4px,
+        transparent 10px
+    );
+}
