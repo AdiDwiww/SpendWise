@@ -49,8 +49,8 @@
         <!-- Row 1: 3 Calm Core KPI Cards -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
             <x-bento-card variant="lime" class="lg:col-span-5 flex flex-col justify-between">
-                <div class="flex items-start justify-between gap-4">
-                    <div>
+                <div class="flex items-start justify-between gap-3">
+                    <div class="min-w-0">
                         <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#111214] text-[#D4F542] text-[11px] font-bold">
                             Total Saldo Kas Grup
                         </span>
