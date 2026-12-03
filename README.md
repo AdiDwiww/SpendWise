@@ -1,144 +1,166 @@
-# SpendWise
+# SpendWise — Shared Expense & Financial Management Platform
 
-**Shared Expense & Financial Management Platform** berbasis **Laravel 13**, **MySQL 8**, **Tailwind CSS v4**, **Chart.js**, dan **SweetAlert2**.
+[![Laravel 13](https://img.shields.io/badge/Laravel-13.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
+[![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Chart.js](https://img.shields.io/badge/Chart.js-4.6-FF6384?style=flat-square&logo=chartdotjs&logoColor=white)](https://www.chartjs.org)
+[![DomPDF](https://img.shields.io/badge/Export-DomPDF_%26_CSV-111214?style=flat-square)](https://github.com/barryvdh/laravel-dompdf)
 
-SpendWise adalah aplikasi web responsif (mendukung tampilan **Landscape Desktop/Laptop/Tablet** maupun **Portrait Mobile**) untuk mencatat, mengelola, membagi, memantau, dan mengaudit keuangan bersama di dalam berbagai jenis grup.
-
----
-
-## Latar Belakang Masalah
-
-Pengelolaan keuangan bersama—baik sekadar patungan makan (*split bill*), kas teman kos, perjalanan liburan, hingga dana kepanitiaan kampus—sering kali berantakan karena hanya dicatat di chat grup atau spreadsheet terpisah. Akibatnya, sulit melacak siapa yang sudah membayar, berapa saldo kas aktual yang benar-benar tersedia, pengeluaran mana yang masih menunggu persetujuan bendahara, dan dana pribadi siapa yang belum diganti (*reimbursement*).
-
-## Tujuan Aplikasi
-
-1. Menyediakan satu ruang keuangan terpusat untuk setiap grup dengan hak akses berbasis peran per grup (*Owner*, *Treasurer/Bendahara*, *Member*).
-2. Menawarkan **fleksibilitas model pengelolaan** (*Split Only*, *Cash Treasury*, atau *Hybrid*) tanpa memaksakan alur kaku.
-3. Menjaga konsistensi dan akuntabilitas saldo melalui pemisahan status transaksi, buku besar kas (*append-only cash movements*), pemisahan persetujuan vs pencairan reimbursement, serta mekanisme pembatalan (*reversal*) tanpa menghapus histori audit.
+**SpendWise** adalah platform manajemen keuangan bersama berbasis **Laravel 13** yang dirancang untuk mencatat, mengelola, membagi tagihan (*split bill*), memantau kas, mengontrol *reimbursement*, dan mengaudit laporan keuangan grup secara transparan. Antarmuka aplikasi mendukung penuh tampilan **Landscape (Desktop/Laptop/Tablet)** maupun **Portrait (Mobile)** dalam desain visual **Electric Lime (`#D4F542`) + Obsidian (`#111214`) Bento**.
 
 ---
 
-## Fitur Utama
+## Latar Belakang & Manfaat
 
-- **Autentikasi & Profil**: Register, Login, Logout, Forgot/Reset Password, edit profil & foto avatar.
-- **Dashboard Adaptif**: Ringkasan saldo kas grup, kewajiban & piutang split pribadi, grafik pengeluaran 6 bulan terakhir, breakdown kategori (Chart.js), grup terbaru, dan aktivitas terbaru.
-- **Manajemen Grup Fleksibel**:
-  - Jenis grup: *Split Bill*, *Circle*, *Committee (Kepanitiaan)*, *Trip*, *Personal*, *Custom*.
-  - Mode keuangan: *Mode Split Bill*, *Mode Kas & Bendahara*, *Mode Fleksibel (Hybrid)*.
-  - Durasi jangka panjang (*ongoing*) atau sementara (*temporary*) lengkap dengan fitur arsip (*read-only*).
-  - Gabung grup dengan **Kode Undangan** (`SW-XXXXXX`) maupun tautan undangan khusus email/role.
-- **Manajemen Keuangan & Kas**:
-  - Multi-akun kas per grup (`cash_accounts`), saldo awal, pemasukan (`income`), kontribusi (`contribution`), pengeluaran (`expense`), dan penyesuaian saldo ber-alasan (`adjustment`).
-  - Buku besar mutasi kas (`cash_movements`) dengan `balance_before` dan `balance_after` serta penguncian baris (`lockForUpdate`) untuk mencegah *race condition* atau saldo minus ilegal.
-  - Pengeluaran `pending` tidak mengurangi saldo kas aktual sebelum disetujui.
-  - Koreksi transaksi final melalui **Reversal** (jurnal balik otomatis).
-- **Split Bill (4 Metode)**:
-  - *Equal*, *Custom Amount*, *Percentage (%)*, dan *Share Based* dengan pembulatan deterministik (*Largest Remainder Method*).
-  - Pelacakan utang-piutang bersih ("Siapa Berutang ke Siapa") dan pencatatan pelunasan penuh/cicilan (`payments`).
-- **Reimbursement Kepanitiaan**:
-  - Pengajuan belanja uang pribadi + lampiran bukti di penyimpanan privat.
-  - Pemisahan tegas antara **Verifikasi/Approval Bendahara** dan **Pembayaran/Pencairan Dana (Payout)** sehingga mencegah pembayaran ganda.
-- **Riwayat Transaksi, Laporan & Notifikasi**:
-  - Pencarian & multi-filter AJAX (*tanggal, kategori, jenis, status, anggota*) dengan pagination.
-  - Visualisasi laporan keuangan (Chart.js) dan export laporan **CSV** & **PDF**.
-  - Notifikasi database Laravel dengan dropdown AJAX dan tanda sudah dibaca.
+Pengelolaan keuangan bersama—mulai dari sekadar patungan makan (*split bill*), kas teman *circle* atau kos, perjalanan liburan, hingga dana kepanitiaan kampus—sering kali berantakan karena hanya dicatat di chat grup atau *spreadsheet* terpisah. Akibatnya, sulit melacak siapa yang berutang, berapa saldo kas aktual yang benar-benar tersedia, pengeluaran mana yang masih menunggu persetujuan, dan dana pribadi siapa yang belum diganti (*reimbursement*).
+
+- **Bagi Anggota & Circle Pertemanan:** Mencatat patungan dengan 4 metode pembagian otomatis, memantau posisi utang-piutang bersih ("Siapa Berutang ke Siapa"), serta mengonversi transaksi pribadi yang sudah tercatat menjadi *split bill* atau pengajuan *reimbursement* kapan saja.
+- **Bagi Bendahara & Panitia Kegiatan:** Memisahkan transaksi *pending* dari saldo kas aktual, memverifikasi bukti nota privat sebelum menyetujui pengeluaran, serta memisahkan tahap **Persetujuan (Approval)** dan **Pencairan Dana (Payout)** agar tidak terjadi pembayaran ganda.
+- **Bagi Pemilik Grup & Auditor:** Mengelola hak akses berbasis peran (*Owner*, *Treasurer*, *Member*), meninjau buku besar mutasi kas (*append-only cash movements*), membatalkan transaksi final melalui *reversal* tanpa menghapus jejak audit, serta mengunduh laporan PDF dan CSV siap cetak.
+
+---
+
+## Daftar Fitur Utama
+
+1. **Autentikasi, Profil & Pengelolaan Avatar**
+   - Registrasi, Login, Logout, serta Forgot/Reset Password dengan validasi `FormRequest`.
+   - Kelola profil pengguna (`ProfileController`) dilengkapi **pratinjau foto avatar sebelum simpan**, kompresi gambar di sisi klien (`resources/js/image-preview.js`), serta fitur **hapus foto profil**.
+   - Penyimpanan file avatar dan foto grup di disk privat yang disajikan melalui `MediaController`.
+2. **Manajemen Grup Fleksibel & RBAC Per Grup**
+   - Mendukung 6 tipe grup (`SplitBill`, `Circle`, `Committee`, `Trip`, `Personal`, `Custom`) dan 3 mode keuangan (`SplitOnly`, `CashTreasury`, `Hybrid`) dengan durasi *ongoing* atau *temporary*.
+   - Pengaturan grup granular (`GroupSettingController`), arsip *read-only* (`EnsureGroupActive`), manajemen anggota & ubah peran (`Owner`, `Treasurer`, `Member`), serta gabung grup lewat **Kode Undangan (`SW-XXXXXX`)** atau tautan token undangan.
+3. **Multi-Akun Kas & Buku Besar Mutasi Audit**
+   - Mendukung banyak akun kas per grup (`cash_accounts`: kas tunai, rekening bank, maupun e-wallet) lengkap dengan saldo awal, pemasukan (`income`), kontribusi anggota (`contribution`), dan penyesuaian saldo (`adjustment`).
+   - Setiap perubahan saldo kas dicatat ke tabel mutasi *append-only* (`cash_movements`) yang menyimpan `balance_before` dan `balance_after` serta penguncian baris (`lockForUpdate`) untuk mencegah *race condition* dan saldo minus ilegal.
+4. **Split Bill 4 Metode, Pelunasan Parsial & Konversi Transaksi**
+   - Mendukung metode pembagian **Equal**, **Custom Amount**, **Percentage (%)**, dan **Share Based** dengan pembulatan deterministik (*Largest Remainder Method*) di `SplitCalculationService` dan pratinjau langsung di `resources/js/split-calculator.js`.
+   - Pelacakan utang-piutang bersih antaranggota, pencatatan pelunasan penuh maupun cicilan parsial (`SettlementController`), serta fitur **Tambah Split Bill dari transaksi pribadi lama** yang belum di-split.
+5. **Alur Reimbursement Dua Tahap (Approval vs Payout)**
+   - Pengajuan *reimbursement* menggunakan uang pribadi disertai unggah bukti struk/nota di penyimpanan privat.
+   - Pemisahan tegas antara tahap **Verifikasi/Persetujuan Bendahara** dan **Pencairan Dana (Payout)** dari akun kas grup, serta dukungan pengajuan *reimbursement* dari transaksi pribadi yang sudah tercatat.
+6. **Transaksi Dinamis, Filter AJAX & Jurnal Balik (Reversal)**
+   - Form pencatatan transaksi dinamis yang menyesuaikan kolom input sesuai jenis transaksi (*Pemasukan*, *Kontribusi*, *Pengeluaran*, *Penyesuaian Saldo*).
+   - Halaman riwayat transaksi dengan pencarian & filter AJAX (*jenis, status, kategori, anggota, rentang tanggal*) serta pembatalan transaksi final lewat mekanisme **Reversal** (jurnal balik otomatis).
+7. **Dashboard Adaptif, Chart.js & Notifikasi In-App**
+   - Dashboard utama menampilkan total saldo kas lintas grup, kewajiban & piutang *split* pribadi, *reimbursement* belum cair, grafik pengeluaran 6 bulan terakhir (`Chart.js`), daftar grup, dan aktivitas terbaru.
+   - Sistem notifikasi database Laravel dengan pembaruan dropdown *polling*/AJAX (`notifications/recent`) dan aksi *Mark as Read* (`notifications.read` & `notifications.read-all`).
+8. **Laporan Keuangan Analitik, Export CSV/PDF & Desain Responsif**
+   - Halaman laporan per grup (`ReportController`) dengan filter rentang tanggal, grafik pengeluaran per bulan dan proporsi per kategori, serta export **CSV UTF-8** dan **PDF (`barryvdh/laravel-dompdf`)**.
+   - Tata letak adaptif **Landscape** (sidebar permanen & Bento grid) dan **Portrait Mobile** (top bar ringkas, laci navigasi, bilah bawah, dan kartu responsif).
+
+---
+
+## Tangkapan Layar Aplikasi
+
+| Halaman Utama (Landing Page) | Halaman Login |
+| :---: | :---: |
+| ![Landing Page SpendWise](docs/screenshots/landing.png) | ![Login SpendWise](docs/screenshots/login.png) |
+
+| Dashboard Keuangan (Landscape) | Dashboard Keuangan (Portrait Mobile) |
+| :---: | :---: |
+| ![Dashboard Landscape SpendWise](docs/screenshots/dashboard.png) | ![Dashboard Portrait Mobile SpendWise](docs/screenshots/mobile-dashboard.png) |
+
+| Daftar Grup Saya | Detail Grup Kepanitiaan |
+| :---: | :---: |
+| ![Daftar Grup SpendWise](docs/screenshots/groups.png) | ![Detail Grup SpendWise](docs/screenshots/group-detail.png) |
+
+| Riwayat Transaksi & Filter | Split Bill & Penyelesaian Utang |
+| :---: | :---: |
+| ![Riwayat Transaksi SpendWise](docs/screenshots/transactions.png) | ![Split Bill SpendWise](docs/screenshots/splits.png) |
+
+| Manajemen Reimbursement Dua Tahap | Laporan Analitik & Export CSV/PDF |
+| :---: | :---: |
+| ![Reimbursement SpendWise](docs/screenshots/reimbursements.png) | ![Laporan Analitik SpendWise](docs/screenshots/reports.png) |
 
 ---
 
 ## Teknologi yang Digunakan
 
-- **Backend**: PHP 8.5 (`^8.3`), Laravel 13 (`13.45.0`), Eloquent ORM
-- **Database**: MySQL 8 (kompatibel penuh dengan `DECIMAL(15,2)` & Foreign Keys)
-- **Frontend**: Blade Templates, Tailwind CSS v4 (`@tailwindcss/vite`), Vite 8, Chart.js, SweetAlert2, Vanilla ES Modules (AJAX/Fetch API)
-- **Export Dokumen**: `barryvdh/laravel-dompdf` (PDF) & Streamed UTF-8 CSV
-- **Pengujian & Kualitas Kode**: PHPUnit 12 Feature Tests, Laravel Pint
+Berdasarkan pembacaan langsung [`composer.json`](composer.json) dan [`package.json`](package.json):
+
+| Lapisan | Teknologi / Paket | Versi |
+|---|---|---|
+| **Bahasa & Runtime** | PHP | `^8.3` |
+| **Framework Backend** | Laravel Framework (`laravel/framework`) | `^13.17` |
+| **Database** | MySQL 8 & SQLite (Eloquent ORM + `DECIMAL(15,2)`) | Built-in |
+| **CSS & UI Framework** | Tailwind CSS + `@tailwindcss/vite` | `^4.0.0` |
+| **Build Tool Frontend** | Vite (`laravel-vite-plugin` + `vite`) | `^3.1` / `^8.0.0` |
+| **Visualisasi Grafik** | Chart.js (`chart.js`) | `^4.6.2` |
+| **Interaksi & Dialog** | SweetAlert2 (`sweetalert2`) + Vanilla ES Modules | `^11.26.26` |
+| **Export Dokumen** | DomPDF (`barryvdh/laravel-dompdf`) & Streamed CSV | `^3.1` |
+| **Testing & Code Quality** | PHPUnit (`phpunit/phpunit`) & Laravel Pint | `^12.5.12` / `^1.27` |
 
 ---
 
-## Persyaratan Instalasi
+## Pemetaan Arsitektur & Modul Aplikasi
 
-- PHP `>= 8.3` (ekstensi `pdo_mysql`, `mbstring`, `openssl`, `tokenizer`, `xml`, `ctype`, `json`, `fileinfo`)
-- Composer `>= 2.x`
-- Node.js `>= 20.x` & NPM
-- MySQL `8.0`
-
----
-
-## Cara Menjalankan Aplikasi
-
-1. **Salin file environment & install dependensi**
-   ```bash
-   cp .env.example .env
-   composer install
-   npm install
-   ```
-
-2. **Konfigurasi Database pada `.env`**
-   Pilih salah satu konfigurasi database berikut:
-
-   - **Opsi A — MySQL 8 (Rekomendasi Produksi / Laragon / XAMPP)**
-     Buat database baru di MySQL 8 bernama `spendwise`, lalu sesuaikan kredensial pada `.env`:
-     ```env
-     DB_CONNECTION=mysql
-     DB_HOST=127.0.0.1
-     DB_PORT=3306
-     DB_DATABASE=spendwise
-     DB_USERNAME=root
-     DB_PASSWORD=password_mysql_anda
-     ```
-
-   - **Opsi B — SQLite (Cepat & Tanpa Setup Server Database)**
-     Buat file kosong `database/database.sqlite` (atau gunakan file `database.sqlite` yang sudah ada jika ingin membuka data simulasi persis seperti saat dokumentasi), lalu atur `.env`:
-     ```env
-     DB_CONNECTION=sqlite
-     ```
-     > **Catatan:** Jika Anda sudah menyalin file `database/database.sqlite` berisi data simulasi yang ada, **jangan** jalankan `php artisan migrate:fresh` karena akan menghapus seluruh isi data simulasi. Cukup jalankan `npm run build` lalu `php artisan serve`.
-
-3. **Generate Application Key, Migrasi, Seeder & Build Asset**
-   *(Lewati `php artisan migrate --seed` jika Anda sudah menggunakan file `database/database.sqlite` simulasi yang siap pakai.)*
-   ```bash
-   php artisan key:generate
-   php artisan migrate --seed
-   npm run build
-   ```
-
-4. **Jalankan Server Lokal**
-   ```bash
-   php artisan serve
-   ```
-   Akses aplikasi melalui browser di `http://127.0.0.1:8000`.
-
-5. **Menjalankan Pengujian Otomatis**
-   ```bash
-   php artisan test
-   ```
+| Modul / Lapisan | Implementasi di SpendWise | Lokasi File Utama |
+|---|---|---|
+| **Routing & Middleware** | Routing grup terproteksi `auth`, alias middleware `group.member` & `group.active`, serta JSON error rendering di `bootstrap/app.php` | [routes/web.php](routes/web.php), [bootstrap/app.php](bootstrap/app.php), [EnsureGroupMember.php](app/Http/Middleware/EnsureGroupMember.php), [EnsureGroupActive.php](app/Http/Middleware/EnsureGroupActive.php) |
+| **Domain Enums & Helpers** | 14 Backed Enums (`GroupType`, `FinancialMode`, `GroupRole`, `TransactionType`, `TransactionStatus`, `SplitMethod`, dll.) + helper format nominal `Money` | [app/Enums/](app/Enums), [Money.php](app/Support/Money.php) |
+| **Business Services** | Pemisahan logika transaksi, kalkulasi split 4 metode, buku besar kas atomik (`lockForUpdate`), *reimbursement*, laporan, dan audit log | [TransactionService.php](app/Services/TransactionService.php), [SplitCalculationService.php](app/Services/SplitCalculationService.php), [LedgerService.php](app/Services/LedgerService.php), [ReimbursementService.php](app/Services/ReimbursementService.php), [GroupService.php](app/Services/GroupService.php), [ReportService.php](app/Services/ReportService.php), [ActivityLogger.php](app/Services/ActivityLogger.php) |
+| **Policies (RBAC)** | Otorisasi berbasis peran per grup untuk grup, akun kas, transaksi (*approve/reject/reverse*), dan *reimbursement* | [GroupPolicy.php](app/Policies/GroupPolicy.php), [CashAccountPolicy.php](app/Policies/CashAccountPolicy.php), [TransactionPolicy.php](app/Policies/TransactionPolicy.php), [ReimbursementPolicy.php](app/Policies/ReimbursementPolicy.php) |
+| **Controllers & FormRequests** | Controller terpisah per domain + validasi input terstruktur dengan `FormRequest` | [app/Http/Controllers/](app/Http/Controllers), [app/Http/Requests/](app/Http/Requests) |
+| **Notifikasi In-App** | 5 kelas notifikasi Laravel (`ExpenseSubmitted`, `TransactionStatusUpdated`, `ReimbursementPaid`, `MemberJoined`, `GroupSettingsUpdated`) | [app/Notifications/](app/Notifications), [NotificationController.php](app/Http/Controllers/NotificationController.php), [notifications.js](resources/js/notifications.js) |
+| **UI Bento & Frontend JS** | Blade components (`<x-bento-card>`, `<x-group-header>`, `<x-radial-gauge>`, `<x-progress-capsule>`, `<x-avatar>`, dll.) + ES Modules | [resources/views/components/](resources/views/components), [resources/js/app.js](resources/js/app.js), [resources/js/charts.js](resources/js/charts.js), [resources/js/split-calculator.js](resources/js/split-calculator.js), [resources/js/image-preview.js](resources/js/image-preview.js) |
 
 ---
 
-## Struktur Database Utama
+## Panduan Instalasi & Menjalankan Lokal
 
-1. `users` — Data akun pengguna & foto profil
-2. `groups` — Informasi grup, jenis, mode keuangan, anggaran, kode undangan, status arsip
-3. `group_members` — Relasi *many-to-many* anggota & role per grup (`owner`, `treasurer`, `member`)
-4. `group_settings` — Konfigurasi fleksibel fitur & izin tiap grup
-5. `group_invitations` — Token undangan anggota berbasis email atau tautan
-6. `categories` — Kategori sistem & kategori kustom per grup
-7. `cash_accounts` — Akun kas/bank/e-wallet milik grup
-8. `transactions` — Tabel inti pencatatan transaksi (`income`, `expense`, `contribution`, `reimbursement`, `settlement`, `adjustment`) beserta referensi reversal
-9. `transaction_participants` — Keterlibatan pengguna pada transaksi
-10. `transaction_splits` — Rincian porsi split bill per anggota
-11. `payments` — Riwayat penyelesaian pembayaran split bill
-12. `reimbursements` — Siklus pengajuan, approval, dan payout penggantian dana pribadi
-13. `cash_movements` — Buku besar mutasi kas (`balance_before`, `balance_after`)
-14. `attachments` — Lampiran bukti struk/nota privat (polimorfik)
-15. `activity_logs` — Jejak audit aktivitas grup
-16. `notifications` — Notifikasi database Laravel (UUID)
+```bash
+# 1. Clone repository
+git clone https://github.com/AdiDwiww/SpendWise.git
+cd SpendWise
+
+# 2. Instal dependensi PHP & JavaScript
+composer install
+npm install
+
+# 3. Salin file environment & generate application key
+cp .env.example .env
+php artisan key:generate
+```
+
+### 4. Konfigurasi Database pada `.env`
+
+Pilih salah satu konfigurasi database berikut:
+
+- **Opsi A — MySQL 8 (Rekomendasi Produksi / Laragon / XAMPP)**
+  Buat database baru di MySQL 8 bernama `spendwise`, lalu sesuaikan kredensial pada `.env`:
+  ```env
+  DB_CONNECTION=mysql
+  DB_HOST=127.0.0.1
+  DB_PORT=3306
+  DB_DATABASE=spendwise
+  DB_USERNAME=root
+  DB_PASSWORD=password_mysql_anda
+  ```
+
+- **Opsi B — SQLite (Cepat & Tanpa Setup Server Database)**
+  Buat file kosong `database/database.sqlite` (atau gunakan file `database.sqlite` simulasi yang sudah disiapkan), lalu atur `.env`:
+  ```env
+  DB_CONNECTION=sqlite
+  ```
+  > **Catatan Penting:** Jika Anda membuka aplikasi menggunakan file `database/database.sqlite` simulasi yang sudah berisi data, **jangan** menjalankan `php artisan migrate:fresh` karena akan menghapus seluruh data transaksi dan grup.
+
+### 5. Migrasi, Seeder, Build Asset & Jalankan Server
+
+*(Lewati `php artisan migrate --seed` apabila Anda sudah menggunakan file `database/database.sqlite` siap pakai.)*
+
+```bash
+php artisan migrate --seed
+npm run build
+php artisan serve
+```
+
+Akses aplikasi melalui browser di `http://127.0.0.1:8000` (atau `http://localhost:8000`).
 
 ---
 
 ## Akun & Data Simulasi Dokumentasi
 
-Aplikasi ini didokumentasikan menggunakan 3 akun utama dan 3 grup simulasi nyata dengan skenario transaksi natural (mencakup split bill yang belum lunas, reimbursement yang disetujui namun belum dicairkan, serta pengelolaan kas aktual):
+Aplikasi ini didokumentasikan menggunakan **3 akun utama** dan **3 grup simulasi nyata** dengan skenario transaksi natural (mencakup *split bill* yang belum lunas, *reimbursement* yang disetujui namun belum dicairkan, serta mutasi kas aktual):
 
 ### Akun Pengguna (Password Semua Akun: `12345678`)
 
@@ -148,18 +170,39 @@ Aplikasi ini didokumentasikan menggunakan 3 akun utama dan 3 grup simulasi nyata
 | **Sulthan Ghalib** | `Ghalib@gmail.com` | `12345678` | Bendahara (*Treasurer*) di *Computer Science Festival*, Anggota di *Momogi* |
 | **Islahul Hadi** | `IslahulHadi@gmail.com` | `12345678` | Anggota (*Member*) di *Computer Science Festival*, *Momogi*, dan *Beli Ferari* |
 
-> Menjalankan `php artisan migrate --seed` (`DemoSeeder`) akan otomatis membuat ketiga akun di atas beserta kategori default dan ketiga grup simulasinya dengan kata sandi **`12345678`**.
+> Menjalankan `php artisan migrate --seed` (`DemoSeeder`) akan otomatis membuat kategori default, ketiga akun di atas dengan kata sandi **`12345678`**, dan ketiga grup simulasinya.
 
 ### Grup Simulasi
 
-1. **Computer Science Festival** (*Kepanitiaan* · Mode Kas & Bendahara) — Simulasi kas panitia, transaksi operasional, dan alur reimbursement (disetujui belum dibayar & sudah dibayar).
-2. **Momogi** (*Circle Pertemanan* · Mode Fleksibel Hybrid) — Simulasi kas circle bersama dikombinasikan dengan split bill.
+1. **Computer Science Festival** (*Kepanitiaan* · Mode Kas & Bendahara) — Simulasi kas panitia (`Kas Utama`), transaksi pemasukan & pengeluaran operasional, serta alur *reimbursement* (sudah disetujui belum dibayar maupun yang sudah dicairkan).
+2. **Momogi** (*Circle Pertemanan* · Mode Fleksibel Hybrid) — Simulasi gabungan kas *circle* bersama dengan pencatatan *split bill* dan pelunasan antaranggota.
 3. **Beli Ferari** (*Split Bill* · Mode Split Bill) — Simulasi pembagian tagihan patungan antaranggota dan pelacakan kewajiban belum lunas.
 
 ---
 
-## Desain Responsif (Landscape & Portrait)
+## Pengujian Otomatis (Testing)
 
-Antarmuka SpendWise mengadaptasi gaya visual **Electric Lime (`#D4F542`) + Obsidian (`#111214`) Bento** ke dalam dua tata letak responsif:
-- **Landscape (Desktop / Laptop / Tablet)**: Sidebar navigasi kiri permanen, grid Bento 12-kolom, tabel terstruktur penuh, dan grafik Chart.js berdampingan.
-- **Portrait (Mobile / Tablet Portrait)**: Top bar ringkas dengan laci navigasi (*slide-over drawer*), bilah navigasi bawah (*bottom nav*), *horizontal scrollable tabs*, dan kartu daftar mobile ramah sentuhan.
+Suite pengujian PHPUnit mencakup skenario end-to-end seluruh modul utama:
+
+- `tests/Feature/AuthTest.php` — Register, login, logout, reset password, dan pengelolaan profil/avatar.
+- `tests/Feature/GroupManagementTest.php` — Pembuatan grup, gabung kode undangan, manajemen anggota, ubah peran, pengaturan grup, dan arsip *read-only*.
+- `tests/Feature/SplitBillTest.php` — Kalkulasi *split bill* 4 metode (*Equal*, *Custom*, *Percentage*, *Share*), pelunasan penuh/cicilan, dan konversi transaksi lama ke *split bill*.
+- `tests/Feature/ReimbursementAndCashTest.php` — Akun kas, mutasi buku besar, validasi saldo, approval pengeluaran, pemisahan approval vs *payout* reimbursement, dan *reversal*.
+- `tests/Feature/AuthorizationAndSecurityTest.php` — Proteksi akses antar-grup, hak akses peran (*Owner*, *Treasurer*, *Member*), serta keamanan berkas privat.
+- `tests/Feature/ReportAndNotificationTest.php` — Laporan analitik per periode, export CSV & PDF, serta notifikasi database dan aksi tandai sudah dibaca.
+
+Jalankan seluruh pengujian otomatis:
+
+```bash
+php artisan test
+```
+
+---
+
+## Referensi & Atribusi
+
+- [Laravel 13 Documentation](https://laravel.com/docs) — Routing, Eloquent ORM, Migrations, Validation, Policies, Notifications.
+- [Tailwind CSS v4 Documentation](https://tailwindcss.com/docs) — Utility-first CSS & responsivitas *Landscape/Portrait*.
+- [Chart.js Documentation](https://www.chartjs.org/docs/latest/) — Visualisasi grafik tren pengeluaran bulanan dan proporsi kategori.
+- [SweetAlert2 Documentation](https://sweetalert2.github.io/) — Dialog konfirmasi interaktif untuk aksi sensitif.
+- [Laravel DomPDF](https://github.com/barryvdh/laravel-dompdf) — Pembuatan dokumen laporan keuangan PDF siap cetak.
