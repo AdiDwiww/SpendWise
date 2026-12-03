@@ -127,8 +127,17 @@ php artisan key:generate
 
 Pilih salah satu konfigurasi database berikut:
 
-- **Opsi A — MySQL 8 (Rekomendasi Produksi / Laragon / XAMPP)**
-  Buat database baru di MySQL 8 bernama `spendwise`, lalu sesuaikan kredensial pada `.env`:
+- **Opsi A — SQLite (Tercepat, Tanpa Setup Server Database)**
+  Buat file kosong `database/database.sqlite`, lalu atur `.env`:
+  ```bash
+  php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+  ```
+  ```env
+  DB_CONNECTION=sqlite
+  ```
+
+- **Opsi B — MySQL 8 (Laragon / XAMPP / Produksi)**
+  Buat database kosong bernama `spendwise` di MySQL 8, lalu sesuaikan `.env`:
   ```env
   DB_CONNECTION=mysql
   DB_HOST=127.0.0.1
@@ -138,24 +147,24 @@ Pilih salah satu konfigurasi database berikut:
   DB_PASSWORD=password_mysql_anda
   ```
 
-- **Opsi B — SQLite (Cepat & Tanpa Setup Server Database)**
-  Buat file kosong `database/database.sqlite` (atau gunakan file `database.sqlite` simulasi yang sudah disiapkan), lalu atur `.env`:
-  ```env
-  DB_CONNECTION=sqlite
-  ```
-  > **Catatan Penting:** Jika Anda membuka aplikasi menggunakan file `database/database.sqlite` simulasi yang sudah berisi data, **jangan** menjalankan `php artisan migrate:fresh` karena akan menghapus seluruh data transaksi dan grup.
-
-### 5. Migrasi, Seeder, Build Asset & Jalankan Server
-
-*(Lewati `php artisan migrate --seed` apabila Anda sudah menggunakan file `database/database.sqlite` siap pakai.)*
+### 5. Migrasi, Seeder Simulasi, Build Asset & Jalankan Server
 
 ```bash
-php artisan migrate --seed
+# Jalankan migrasi sekaligus isi data & media simulasi lengkap
+php artisan migrate:fresh --seed
+
+# Build aset frontend (Tailwind CSS v4 + Vite)
 npm run build
+
+# Jalankan server lokal
 php artisan serve
 ```
 
-Akses aplikasi melalui browser di `http://127.0.0.1:8000` (atau `http://localhost:8000`).
+> **Catatan:**
+> - Perintah `php artisan migrate:fresh --seed` otomatis mengisi **3 akun simulasi (`12345678`)**, **3 grup**, **21 transaksi**, foto profil, foto grup, serta lampiran bukti transaksi (lewati `migrate:fresh` jika Anda sudah memiliki data lokal sendiri).
+> - `php artisan storage:link` bersifat **opsional** karena seluruh foto profil, foto grup, dan lampiran disajikan langsung melalui [`MediaController`](app/Http/Controllers/MediaController.php).
+
+Akses aplikasi di browser melalui `http://127.0.0.1:8000` (atau `http://localhost:8000`).
 
 ---
 
@@ -171,7 +180,7 @@ Aplikasi ini didokumentasikan menggunakan **3 akun utama** dan **3 grup simulasi
 | **Sulthan Ghalib** | `Ghalib@gmail.com` | `12345678` | Bendahara (*Treasurer*) di *Computer Science Festival*, Anggota di *Momogi* |
 | **Islahul Hadi** | `IslahulHadi@gmail.com` | `12345678` | Anggota (*Member*) di *Computer Science Festival*, *Momogi*, dan *Beli Ferari* |
 
-> Menjalankan `php artisan migrate --seed` (`DemoSeeder`) akan otomatis membuat kategori default, ketiga akun di atas dengan kata sandi **`12345678`**, dan ketiga grup simulasinya.
+> Menjalankan `php artisan migrate --seed` (`DemoSeeder`) akan otomatis membuat kategori default, ketiga akun di atas dengan kata sandi **`12345678`**, ketiga grup simulasi beserta **21 transaksi**, foto profil, foto grup, dan lampiran bukti transaksinya.
 
 ### Grup Simulasi
 
