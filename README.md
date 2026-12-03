@@ -125,15 +125,10 @@ php artisan key:generate
 
 ### 4. Konfigurasi Database pada `.env`
 
-Pilih salah satu konfigurasi database berikut:
-
-- **Opsi A — SQLite (Tercepat, Tanpa Setup Server Database)**
-  Buat file kosong `database/database.sqlite`, lalu atur `.env`:
+- **Opsi A — SQLite (Tercepat, Langsung via Terminal)**
+  Jalankan perintah berikut untuk membuat `database/database.sqlite` sekaligus mengatur `DB_CONNECTION=sqlite` pada `.env`:
   ```bash
-  php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
-  ```
-  ```env
-  DB_CONNECTION=sqlite
+  php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite'); file_put_contents('.env', preg_replace('/^DB_CONNECTION=.*/m', 'DB_CONNECTION=sqlite', file_get_contents('.env')));"
   ```
 
 - **Opsi B — MySQL 8 (Laragon / XAMPP / Produksi)**
@@ -159,10 +154,6 @@ npm run build
 # Jalankan server lokal
 php artisan serve
 ```
-
-> **Catatan:**
-> - Perintah `php artisan migrate:fresh --seed` otomatis mengisi **3 akun simulasi (`12345678`)**, **3 grup**, **21 transaksi**, foto profil, foto grup, serta lampiran bukti transaksi (lewati `migrate:fresh` jika Anda sudah memiliki data lokal sendiri).
-> - `php artisan storage:link` bersifat **opsional** karena seluruh foto profil, foto grup, dan lampiran disajikan langsung melalui [`MediaController`](app/Http/Controllers/MediaController.php).
 
 Akses aplikasi di browser melalui `http://127.0.0.1:8000` (atau `http://localhost:8000`).
 
