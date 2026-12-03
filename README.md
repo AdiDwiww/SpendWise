@@ -73,18 +73,29 @@ Pengelolaan keuangan bersama—baik sekadar patungan makan (*split bill*), kas t
    npm install
    ```
 
-2. **Konfigurasi MySQL 8 pada `.env`**
-   Buat database baru di MySQL 8 bernama `spendwise`, lalu sesuaikan kredensial pada `.env`:
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=spendwise
-   DB_USERNAME=root
-   DB_PASSWORD=password_mysql_anda
-   ```
+2. **Konfigurasi Database pada `.env`**
+   Pilih salah satu konfigurasi database berikut:
+
+   - **Opsi A — MySQL 8 (Rekomendasi Produksi / Laragon / XAMPP)**
+     Buat database baru di MySQL 8 bernama `spendwise`, lalu sesuaikan kredensial pada `.env`:
+     ```env
+     DB_CONNECTION=mysql
+     DB_HOST=127.0.0.1
+     DB_PORT=3306
+     DB_DATABASE=spendwise
+     DB_USERNAME=root
+     DB_PASSWORD=password_mysql_anda
+     ```
+
+   - **Opsi B — SQLite (Cepat & Tanpa Setup Server Database)**
+     Buat file kosong `database/database.sqlite` (atau gunakan file `database.sqlite` yang sudah ada jika ingin membuka data simulasi persis seperti saat dokumentasi), lalu atur `.env`:
+     ```env
+     DB_CONNECTION=sqlite
+     ```
+     > **Catatan:** Jika Anda sudah menyalin file `database/database.sqlite` berisi data simulasi yang ada, **jangan** jalankan `php artisan migrate:fresh` karena akan menghapus seluruh isi data simulasi. Cukup jalankan `npm run build` lalu `php artisan serve`.
 
 3. **Generate Application Key, Migrasi, Seeder & Build Asset**
+   *(Lewati `php artisan migrate --seed` jika Anda sudah menggunakan file `database/database.sqlite` simulasi yang siap pakai.)*
    ```bash
    php artisan key:generate
    php artisan migrate --seed
@@ -129,15 +140,15 @@ Pengelolaan keuangan bersama—baik sekadar patungan makan (*split bill*), kas t
 
 Aplikasi ini didokumentasikan menggunakan 3 akun utama dan 3 grup simulasi nyata dengan skenario transaksi natural (mencakup split bill yang belum lunas, reimbursement yang disetujui namun belum dicairkan, serta pengelolaan kas aktual):
 
-### Akun Pengguna
+### Akun Pengguna (Password Semua Akun: `12345678`)
 
-| Nama | Email | Peran pada Grup Simulasi |
-|---|---|---|
-| **Adi Dwi kurniawan** | `adikhacili@gmail.com` | Pemilik Grup (*Owner*) di *Computer Science Festival*, *Momogi*, dan *Beli Ferari* |
-| **Sulthan Ghalib** | `Ghalib@gmail.com` | Bendahara (*Treasurer*) di *Computer Science Festival*, Anggota di *Momogi* |
-| **Islahul Hadi** | `IslahulHadi@gmail.com` | Anggota (*Member*) di *Computer Science Festival*, *Momogi*, dan *Beli Ferari* |
+| Nama | Email | Password | Peran pada Grup Simulasi |
+|---|---|---|---|
+| **Adi Dwi kurniawan** | `adikhacili@gmail.com` | `12345678` | Pemilik Grup (*Owner*) di *Computer Science Festival*, *Momogi*, dan *Beli Ferari* |
+| **Sulthan Ghalib** | `Ghalib@gmail.com` | `12345678` | Bendahara (*Treasurer*) di *Computer Science Festival*, Anggota di *Momogi* |
+| **Islahul Hadi** | `IslahulHadi@gmail.com` | `12345678` | Anggota (*Member*) di *Computer Science Festival*, *Momogi*, dan *Beli Ferari* |
 
-> Jika melakukan instalasi baru melalui `php artisan migrate --seed` (`DemoSeeder`), ketiga akun di atas akan dibuat otomatis dengan kata sandi default **`password`**. Pada database simulasi yang sudah berjalan, masing-masing akun menggunakan kata sandi yang didaftarkan pengguna.
+> Menjalankan `php artisan migrate --seed` (`DemoSeeder`) akan otomatis membuat ketiga akun di atas beserta kategori default dan ketiga grup simulasinya dengan kata sandi **`12345678`**.
 
 ### Grup Simulasi
 

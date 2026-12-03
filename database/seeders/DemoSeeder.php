@@ -30,17 +30,17 @@ class DemoSeeder extends Seeder
 
         $adi = User::query()->firstOrCreate(
             ['email' => 'adikhacili@gmail.com'],
-            ['name' => 'Adi Dwi kurniawan', 'password' => 'password'],
+            ['name' => 'Adi Dwi kurniawan', 'password' => '12345678'],
         );
 
         $ghalib = User::query()->firstOrCreate(
             ['email' => 'Ghalib@gmail.com'],
-            ['name' => 'Sulthan Ghalib', 'password' => 'password'],
+            ['name' => 'Sulthan Ghalib', 'password' => '12345678'],
         );
 
         $hadi = User::query()->firstOrCreate(
             ['email' => 'IslahulHadi@gmail.com'],
-            ['name' => 'Islahul Hadi', 'password' => 'password'],
+            ['name' => 'Islahul Hadi', 'password' => '12345678'],
         );
 
         $catFood = Category::query()->where('slug', 'food')->first();
